@@ -4,13 +4,13 @@ You run inside the `API sync` workflow. The live KingMinos OpenAPI spec (`https:
 
 ## What changed
 
-The run message tells you the mode and where the live spec is (canonical JSON, `jq -S .`, under `$RUNNER_TEMP`). If your file reader can't open that path, query it with `jq`.
+The run message tells you the mode. You have no shell: you can only read files and edit the ones listed below. The workflow prepared these for you (it deletes the `api-sync/` ones, except the snapshot, after you finish):
 
-- The workflow has already regenerated `scripts/validate/fixtures/openapi-inventory.yaml` and `skills/api/references/pricing.md` (the pack's only list of credit prices, from each operation's `x-kingminos-pricing` block) from the live spec. `git diff -- skills/api/references/pricing.md` shows which prices changed.
-- `git diff -- scripts/validate/fixtures/openapi-inventory.yaml` shows added and removed Bearer resource operations, `operationId` changes and changes to the credentials `provider` enum.
-- **Update mode:** `api-sync/openapi.snapshot.json` is the previous spec. `git diff --no-index -- api-sync/openapi.snapshot.json <live spec>` shows every change, including request fields, enums, response fields and descriptions. Both files are sorted the same way, so the diff is meaningful. Use `jq` to read one operation, for example `jq '.paths["/v1/person/phone"].post' <file>`.
+- `api-sync/openapi.live.json`: the live spec (canonical JSON, `jq -S .`). This is the source of truth.
+- `api-sync/openapi.diff` (**update mode** only): every change from the previous spec, `api-sync/openapi.snapshot.json`, to the live one, including request fields, enums, response fields and descriptions. Both files are sorted the same way, so the diff is meaningful.
+- `scripts/validate/fixtures/openapi-inventory.yaml` and `skills/api/references/pricing.md` (the pack's only list of credit prices, from each operation's `x-kingminos-pricing` block), already regenerated from the live spec. `api-sync/generated.diff` shows what changed in them: added and removed Bearer resource operations, `operationId` changes, the credentials `provider` enum, and prices.
+- `api-sync/validate.txt`: what the validator says about today's API map, trimmed copies and provider lists against the live spec. Fix everything it lists.
 - **Bootstrap mode:** there is no previous snapshot. This is the first run, and the pack may have drifted in any way. Audit every skill that teaches an API operation against the live spec. The fixture diff is noisy in this mode because the generated file replaces a hand-written one. Compare routes, tools and the provider enum, not formatting.
-- `npm run validate -- --base origin/main` reports what the checks see. Run it first.
 
 ## What to update
 
@@ -19,7 +19,7 @@ Only edit these files:
 - `skills/api/references/endpoints.md`: the pack's REST ↔ tool map. One row per OpenAPI **Bearer resource operation**: `| \`METHOD /path\` | \`tool\` | R/W | notes |`. Add rows for new operations, remove rows for removed ones, and rename the tool when an `operationId` changes. Write the notes from the spec only (summary, description, required fields, paths/tiers, errors). A new operation without a dedicated skill ends its notes with `→ \`api\` (no dedicated skill).`
 - The trimmed copies of those rows in other skills (`skills/<name>/references/endpoints.md`, and REST/tool tables or `· Inventory:` lines inside `SKILL.md`). `endpoint-map-consistent` requires them to match the map.
 - Capability skills whose operation changed: `skills/<name>/SKILL.md` and its `references/`. Update request fields, enums, response fields, paths/tiers, errors and examples to what the live spec says. Never prices: see "Prices" below. Keep each skill's structure and output contract.
-- `metadata.version` in the frontmatter of every `SKILL.md` whose folder you changed, and of `skills/api/SKILL.md` (patch) whenever `git diff -- skills/api/references/pricing.md` is not empty, with a CHANGELOG line saying the pricing reference was regenerated. Minor for new behavior or output changes, patch for fixes and wording (CONTRIBUTING.md, "Versioning"). `version-bumped` fails without it.
+- `metadata.version` in the frontmatter of every `SKILL.md` whose folder you changed, and of `skills/api/SKILL.md` (patch) whenever `skills/api/references/pricing.md` is in `api-sync/generated.diff`, with a CHANGELOG line saying the pricing reference was regenerated. Minor for new behavior or output changes, patch for fixes and wording (CONTRIBUTING.md, "Versioning"). `version-bumped` fails without it.
 - `scripts/validate/fixtures/providers.yaml`, only when the spec's `/v1/credentials/{provider}` enum changed:
   - **Added id:** add an entry (`id`, `label`, `supply`, `credentials_required`, `path_enum`, `api_key`) following the comments at the top of the file and the spec's parameter description. Then add the id to every path-`provider` enum, API-key id list and `*_credentials_required` list under `skills/` that `provider-enum` reports. Never add a vendor name to prose: public text does not list house-key or BYOK vendors by name or state a path's vendor order (`no-vendor-lists` fails the PR); contract ids stay in inline code. Say in your summary which fields you inferred, so a human can confirm them.
   - **Removed id:** don't delete the entry. Set `path_enum: false`, remove the id from path-`provider` enum lists under `skills/`, and say in your summary that a human must confirm the removal, because it may be a spec mistake.
@@ -50,5 +50,5 @@ You never write a credit price. Prices come from the API code through the spec's
 - Use illustrative data (`example.com`) in examples, never a real customer's.
 - Write only Markdown and YAML files. Never create or edit scripts, JSON or code files anywhere.
 - Don't commit, push, create branches or open pull requests.
-- When you're done, run `npm run validate -- --base origin/main` and `npm test`, and fix what they report in files you may edit. If a failure needs a file you may not edit, leave it and explain it in your summary.
+- The workflow runs `npm run validate -- --base origin/main` and `npm test` after you finish and puts the results in the pull request. Before you end, re-read your edits against the spec: every map row, every trimmed copy, a version bump for every skill you changed, and its `## Unreleased` line.
 - End your last message with a line that starts `Summary:`, followed by a short plain-text summary: which operations changed in the spec, which files and skills you changed (with the new versions) and why, any `New capability skill needed:` lines, provider fields to confirm, files you could not edit, any `Spec conflicts to check:`, and anything a human should check. The workflow puts it in the pull request.
