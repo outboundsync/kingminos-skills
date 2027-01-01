@@ -51,7 +51,7 @@ Headers: `Authorization: Bearer $KINGMINOS_API_KEY`. Optional `X-Router-Explain:
 | `hit` | `https://logos.kingminos.com/i/{sha256}.png` | **256x256 PNG** on KingMinos logo CDN — stamp when hosted URL + confidence meets path/`min_confidence` ([guidance](https://api.kingminos.com/v1/recipes/guidance)) |
 | `no_decision` | null | Wrong-company / junk / empty reject, or fetch/store failure — do not invent an icon |
 
-On a hit, **`result.icon_url` is always** the hosted KingMinos URL — never a raw third-party or site favicon URL in the stamp field. **`result.icon_source_url`** (optional) is the winning source URL for display/debug only.
+On a hit, **`result.icon_url` is always** the hosted KingMinos URL — never a raw third-party or site favicon URL in the stamp field. **`result.icon_source_url`** (optional) is the winning source URL for display/debug only, and is null on an unbilled below-floor withhold.
 
 ### Low-resolution hits (under 64px source)
 

@@ -12,7 +12,7 @@ license: MIT
 compatibility: Requires KINGMINOS_API_KEY and HTTPS to api.kingminos.com (REST) or mcp.kingminos.com (hosted MCP, same tool inventory). API tenants only.
 metadata:
   author: outboundsync
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # KingMinos email.verify
@@ -87,7 +87,7 @@ Render **only** the output shape below — no prose outside it. Contract: [refer
 ### Confidence and flags
 
 - Two agreeing checks (or a local `invalid`) → `high`. One check → `medium`. Conflicting checks → `unknown`, confidence `low`, flag `vendor_disagreement`.
-- Below the floor the status is withheld as `unknown`, `reason_code` `below_min_confidence`; the withheld `answer.confidence` is kept (0 credits).
+- Below the floor the status is withheld as `unknown`, `reason_code` `below_min_confidence`; the withheld `answer.confidence` is kept (0 credits). `result.candidates[]` then omits `verdict`.
 - **Flags describe the mailbox and never change the status:** `role_based` (shared inbox such as `info@`), `free_mailbox` (personal provider), `disposable`, `relay`, `security_gateway`, `vendor_disagreement`. Surface them so the user can apply their own send policy (for example, skip `disposable`, route `role_based` to an account owner).
 - `result.mx_provider` names the mailbox host (for example `google`, `microsoft`); `result.checked_at` is when the check ran.
 - `next_steps` suggests a retry only when another path can change the answer: `balance` after a `speed` `unknown`, `coverage` after a below-floor withhold. A `catch_all`, a disagreement or a ceiling refusal gets no retry.

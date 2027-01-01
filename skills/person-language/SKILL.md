@@ -11,7 +11,7 @@ license: MIT
 compatibility: Requires KINGMINOS_API_KEY and HTTPS to api.kingminos.com (REST) or mcp.kingminos.com (hosted MCP, same tool inventory). API tenants only.
 metadata:
   author: outboundsync
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # KingMinos person.language
@@ -28,7 +28,7 @@ Render **only** the output shape below — no prose outside it. Contract: [refer
 
 - **Input:** `email` or `linkedin_url` (top level or under `person`; neither → `400 validation_failed` / `email_or_linkedin_required`). There is **no name-based profile discovery** — `first_name` / `last_name` are match-only: they reject someone else's profile (`person_mismatch`) and never infer, score, or steer any language signal.
 - **The answer** (`result`): `english` = `yes` (medium+ English) | `likely` (low-only English) | `unconfirmed` (other languages, no English) | `unknown` (nothing detected) — **never "no"**; `english_confidence`; `recommended_language` (+`_name` / `_confidence` / `_level`) — English whenever `english=yes`, else the top non-English, **set only at medium or high**; `local_language` (+`_name`) — the top non-English for localized sequences/ads; ranked `languages[]` (low guesses live here, with evidence `signal`s: `listed_languages`, `profile_locale`, `profile_text`, `location_country`, `company_language`, `email_cctld`, `text_judge`); `detected` (false = no evidence at all).
-- **Hit gate:** `answer.outcome: hit` iff `recommended_language` is set. Low-only evidence is `no_decision` / `ambiguous` (candidates + `english` still returned); nothing is `zero_hits`; a rejected profile is `person_mismatch` (`person: null`). Stamp `recommended_language` when set and `answer.confidence` meets path/`min_confidence` and the user's CRM acceptance floor — [`GET /v1/recipes/guidance`](https://api.kingminos.com/v1/recipes/guidance).
+- **Hit gate:** `answer.outcome: hit` iff `recommended_language` is set. Low-only evidence is `no_decision` / `ambiguous` (candidates + `english` still returned); nothing is `zero_hits`; a rejected profile is `person_mismatch` (`person: null`). Optional `min_confidence` overrides the path floor; a below-floor withhold blanks the headline fields (`recommended_*`, `local_*`, `english=unknown`) and empties `languages`. Stamp `recommended_language` when set and `answer.confidence` meets path/`min_confidence` and the user's CRM acceptance floor — [`GET /v1/recipes/guidance`](https://api.kingminos.com/v1/recipes/guidance).
 - **Identity is per-profile:** a name conflict or a LinkedIn slug ≠ the requested one drops that profile entirely — no evidence is used, its URL is never followed, and `person_mismatch` is the reason only when no profile survived.
 - Paths (`routing.path`; omit → `balance`; only `path` / `preset` is read): `speed` 1 (one profile read + language judge) · `balance` 3 (default; structured sources in turn; stops once listed languages land) · `accuracy` 4 (every structured source, no early stop). Profile lookups by LinkedIn URL and by email are capped per path, not by one shared cap. Anything else (`coverage`, `auto`, `value`, …) → `400 invalid_routing`. `X-Router-Max-Provider-Credits` is not declared: a valid value is ignored; a malformed value is still `400 invalid_routing`.
 - Location alone caps at **medium** and keeps every candidate for `multilingual_country` (CH/BE/CA/IN/LU/SG/ZA… return several); common minority languages are never candidates. English prose may make `english=yes` but never erases `local_language`; headlines/job titles count only for non-English. Confidence is a heuristic score, not a calibrated probability.
@@ -38,7 +38,7 @@ Render **only** the output shape below — no prose outside it. Contract: [refer
 
 1. Confirm auth (`GET /v1/capabilities` or the `auth` skill). On `401`, stop.
 2. Send `POST /v1/person/language` with `email` (reverse-lookup) or `linkedin_url` (profile-search); pass `first_name` / `last_name` when known so a wrong-person profile is rejected instead of trusted.
-3. Render the verdict from `answer.outcome` + `result`: `english` + `recommended_language` (+ `_name`) on a hit; `ambiguous` (low-only evidence) with the ranked `languages` still shown; `zero_hits` (`detected: false`); `person_mismatch` (`person: null`).
+3. Render the verdict from `answer.outcome` + `result`: `english` + `recommended_language` (+ `_name`) on a hit; `ambiguous` (low-only evidence) with the ranked `languages` still shown; a below-floor withhold with headline fields blank and `languages` empty; `zero_hits` (`detected: false`); `person_mismatch` (`person: null`).
 4. Use `local_language` for localized sequences/ads; `recommended_language` is the engage-in language. Low-confidence guesses stay inside `languages` — never headline them.
 5. Business misses stay HTTP 200. `400` codes to relay verbatim: `validation_failed` (`email_or_linkedin_required` | `invalid_linkedin_url`) | `invalid_routing` | `invalid_compliance` | `invalid_explain`.
 

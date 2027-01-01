@@ -11,7 +11,7 @@ license: MIT
 compatibility: Requires KINGMINOS_API_KEY and HTTPS to api.kingminos.com (REST) or mcp.kingminos.com (hosted MCP, same tool inventory).
 metadata:
   author: outboundsync
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # KingMinos person.verify_employment
@@ -31,14 +31,15 @@ Render **only** the output shape below — no prose outside it. Contract: [refer
 - Input: one of `email` | `linkedin_url` | (`first_name` + `last_name`) — top level or under `person`. Without an email, `expected_company` must carry `domain` | `website` | `name` | `identifiers`, or `400 validation_failed` (`expected_company_required_without_email`). Optional `expected_company {domain, website, name, identifiers[]}`, `dry_run`, `external_ref`, `routing`, `compliance {soc2, data}`. `min_confidence` is not a request field here (no write floor applies), so omit it. The API still parses it: a valid value is ignored, anything other than `low` / `medium` / `high` is `400 validation_failed` (`field: min_confidence`). `X-Router-Max-Provider-Credits` (finite number ≥ 0; empty ignored; anything else `400 invalid_routing`) applies only when the body omits `routing.max_provider_credits` (the body wins). It replaces the tenant / path default (it can raise it) and is clamped to the server ceiling. The effective ceiling is part of the `Idempotency-Key` hash.
 - Paths (`routing.path`; omit → `balance`): `speed` 0.5 (email validation only) · `balance` 13.5 (validation + email-to-profile + job-change when an expected company is present) · `accuracy` 14.5 (adds corroboration). `value` / `auto` / `coverage` / `fast` / `name_only` / `zi_stamp` → `400 invalid_routing`. `allow_paid_linkedin_lookup` defaults on for balance/accuracy.
 - Layer-1 is one email validator per run, never two. House keys work for any authenticated tenant; BYOK overrides them. With your own ZoomInfo key, a post-decision contact lookup appends `result.zoominfo_contact_id` at estimate 0.
-- Catch-all / SEG / role-based mailboxes are **risk flags** on `result.email_validation`, never fifth outcomes — they shape confidence, not the enum. `result.soft_miss` (14 values, e.g. `ambiguous_current`, `email_ok_job_unknown`, `vendor_conflict`) explains soft non-blocks.
+- Catch-all / SEG / role-based mailboxes are **risk flags** on `result.email_validation`, never fifth outcomes — they shape confidence, not the enum. `result.email_validation` is null when the answer bills 0 (`employment` `unknown` without a hard bounce). `result.soft_miss` (14 values, e.g. `ambiguous_current`, `email_ok_job_unknown`, `vendor_conflict`) explains soft non-blocks. An `unknown` that bills 0 labels `soft_miss` as `other` instead of the two mailbox labels (`email_ok_job_unknown`, `catch_all_or_seg_or_role`).
+- You are charged only when an answer is delivered: `still_there`, `left`, or a definitive invalid mailbox. `unknown`, errors, timeouts and empty results bill 0. An unbilled answer returns no `email_validation`, `current_company` or matched profile, and `person` echoes the request.
 - Stamp `zoominfo_contact_id` only when `es_decision: hit` and `result.zoominfo_contact_id` is non-blank. The contact id is **not** required for `es_decision: hit`. Id-append only — never overwrite person name/title/company/LinkedIn from ZoomInfo.
 
 ## Workflow
 
 1. Confirm auth (`GET /v1/capabilities` or the `auth` skill). On `401`, stop.
 2. Send `POST /v1/person/verify-employment` with the person (`email` preferred) and `expected_company` when known — it anchors the job-change check.
-3. Render the verdict from `answer.outcome`: send (with confidence), block (with reason), or `no_decision` with its reason. Blocks cite `result.employment` (`still_there` | `left` | `unknown`) and the validation risk flags.
+3. Render the verdict from `answer.outcome`: send (with confidence), block (with reason), or `no_decision` with its reason. Blocks cite `result.employment` (`still_there` | `left` | `unknown`) and the validation risk flags when `result.email_validation` is present. On an unbilled `unknown`, do not expect `email_validation`, `current_company` or a matched profile.
 4. Business misses stay HTTP 200. `400` codes to relay verbatim: `validation_failed` | `invalid_routing` | `invalid_compliance` | `invalid_explain` | `invalid_schema` | `unsupported_schema`.
 5. After the verdict, mention `result.zoominfo_contact_id` when present and safe to write.
 
