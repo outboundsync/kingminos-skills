@@ -38,7 +38,7 @@ Decision  ██████████░░░░░░░░░░  ✗ miss
 `billpay.com`
 
 - ✗ no_decision — no_hierarchy_data
-- · The search matched but ZoomInfo returned NO_MATCH — an alias gap, not an entitlement miss; alias repair belongs on company.domain
+- · A matched company with no family bills 0 and returns no name or identifiers. An alias-gap `NO_MATCH` is not an entitlement miss; alias repair belongs on company.domain
 
 ### Next
 1. Run `company_domain` for the trusted stamp; retry hierarchy after the domain is confirmed.

@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- `api` skill 1.17.0: below-floor withholds that bill 0 no longer return the withheld value in evidence, candidates or cache replays; `company.x_account` does not return the handle anywhere in the body; map notes cover `person.email` `max_wait_ms` / `provider_timeout`, `person.phone` confidence and `line_type_unverified`, and the other withhold-body changes.
+- `person-email` skill 1.3.0: optional `max_wait_ms` (5000–30000; path defaults 12 s / 15 s); every vendor timeout is `provider_timeout`, not `not_found` — retry with a larger window.
+- `person-phone` skill 1.5.0: a single source is `medium`; `high` needs independent confirmation and a verified line type; NANP `fixed_line_or_mobile` is flagged `line_type_unverified`; a below-floor withhold blanks `best_phone` and `phones[]`.
+- `person-name` skill 1.3.0: a below-floor withhold keeps provider and confidence in `result.evidence.candidates` with null names.
+- `person-language` skill 1.3.0: a below-floor withhold blanks the headline fields and empties `languages`.
+- `person-title` skill 1.3.0: a below-floor withhold blanks the fields, `person`, `company` and `sources`.
+- `person-verify-employment` skill 1.3.0: an unbilled answer returns no `email_validation`, `current_company` or matched profile; `person` echoes the request; an unbilled `unknown` labels `soft_miss` as `other`.
+- `email-verify` skill 1.2.0: a below-floor withhold omits `verdict` on `result.candidates[]`.
+- `company-description` skill 1.4.0: below-floor candidates hold the withheld text only when that hop was charged, and are empty when the withhold billed 0.
+- `company-icon` skill 1.4.0: `icon_source_url` is null on an unbilled below-floor withhold.
+- `company-hierarchy` skill 1.2.0: `no_hierarchy_data` bills 0 and returns no name or identifiers.
+
 ## [2026.11.19.1] - 2026-11-19
 
 - CHANGELOG history no longer names vendors in lists or states a path's vendor lookup order; `no-vendor-lists` now scans CHANGELOG.md too. The rule's tests use made-up vendor names.

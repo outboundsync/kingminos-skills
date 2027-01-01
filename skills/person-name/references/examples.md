@@ -236,7 +236,7 @@ Decision  ░░░░░░░░░░░░░░░░░░░░  ✗ belo
 - · credits: 0
 
 ### Next
-1. Review the candidates in `result.evidence` by hand, or retry with a `linkedin_url` so a second source can agree.
+1. `result.evidence.candidates` keeps provider and confidence with null names — do not write from it. Retry with a `linkedin_url` so a second source can agree.
 
 ## UNVERIFIED
 

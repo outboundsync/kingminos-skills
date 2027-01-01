@@ -10,7 +10,7 @@ license: MIT
 compatibility: Requires KINGMINOS_API_KEY and HTTPS to api.kingminos.com (REST) or mcp.kingminos.com (hosted MCP, same tool inventory).
 metadata:
   author: outboundsync
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # KingMinos company.hierarchy
@@ -30,7 +30,7 @@ Render **only** the output shape below — no prose outside it. Contract: [refer
 - **Input:** one of `domain` | `website` | `email` (required; name alone is `400 validation_failed` with `fields: [domain, website, email]`). Optional `name` (alias `company_name`), `country`, `dry_run`, `external_ref`, `compliance`. `min_confidence` is not a request field here (no write floor applies), so omit it. The API still parses it: a valid value is ignored, anything other than `low` / `medium` / `high` is `400 validation_failed` (`field: min_confidence`). **Disagreeing `domain` / `email` / `website` → `400 domain_website_mismatch`** — this capability does not adjudicate identity (contrast `company.domain`). `X-Router-Max-Provider-Credits` (finite number ≥ 0; empty ignored; anything else `400 invalid_routing`) applies only when the body omits `routing.max_provider_credits` (the body wins). It replaces the tenant / path default (it can raise it) and is clamped to the server ceiling. The effective ceiling is part of the `Idempotency-Key` hash.
 - Subsidiaries are **capped at 50** with `family_tree_size` (raw node count) + `truncated` (boolean) telling you what was cut; parent/subsidiary `*_domain` is often null — join websites via `zoominfo_company_id`.
 - `es_decision: hit` (subsidiary/ultimate_parent) is the stamp gate — fill `zoominfo_company_id` only on hit + non-blank id. Not in `openapi.es.yaml` yet: no External Services action until Harris opens it.
-- `exact_one`; no fuzzy; ties never broken. An ambiguous search or a mismatched single hit does **not** enrich. A ZoomInfo alias gap (`billpay.com`-style `NO_MATCH`) is `no_hierarchy_data`, not an entitlement miss — alias repair belongs on `company.domain`.
+- `exact_one`; no fuzzy; ties never broken. An ambiguous search or a mismatched single hit does **not** enrich. A ZoomInfo alias gap (`billpay.com`-style `NO_MATCH`) is `no_hierarchy_data`, not an entitlement miss — alias repair belongs on `company.domain`. A matched company with no family (`no_hierarchy_data`) bills 0 and returns no name or identifiers.
 
 ## Workflow
 

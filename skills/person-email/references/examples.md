@@ -51,7 +51,7 @@ Clay HTTP column: `first_name`, `last_name`, `company_domain` (plus `linkedin_ur
 | Answer | Credits |
 | --- | --- |
 | Delivered `found` | The path price, or the flat BYOK fee on your own vendor key — see the `api` skill's pricing reference |
-| `not_found`, `conflict`, `catch_all`, below-floor withhold, suppressed address, timeout, dry run | 0 |
+| `not_found`, `conflict`, `catch_all`, `provider_timeout`, below-floor withhold, suppressed address, dry run | 0 |
 | Cached replay | 0 |
 | `451 subject_suppressed` | 0 |
 
@@ -134,6 +134,25 @@ Decision  ░░░░░░░░░░░░░░░░░░░░  ✗ catc
 
 ### Next
 1. Leave the field blank; no source can prove an address on this domain.
+
+## Work email — provider timeout
+
+```text
+Overall   █████████████░░░░░░░  2/3 · not ready
+
+Auth      ████████████████████  ✓ ready
+Input     ████████████████████  ✓ name + domain
+Decision  ░░░░░░░░░░░░░░░░░░░░  ✗ provider_timeout
+```
+
+### Person
+`Anna Example · example.com`
+
+- ✗ provider_timeout — every vendor attempt timed out; retry with a larger max_wait_ms
+- · credits: 0
+
+### Next
+1. Retry with a larger `max_wait_ms` (5000 through 30000); do not treat this as `not_found`.
 
 ## Work email — withheld
 

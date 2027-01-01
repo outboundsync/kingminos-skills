@@ -71,7 +71,7 @@ Skips the result-cache **read** only; the fresh answer is still written. TTL dif
 
 ### CRM writes
 
-`answer.confidence` is the only write signal. Path floors: `speed`/`coverage` → `low` and up; `balance` → `medium` and up; `accuracy` → `high`. Optional `min_confidence` overrides. Below floor: blank `description`, candidates in `evidence`. On `balance`+, a non-null `answer.identity` (`jev` score ≥ 0.85, `name_domain`, or `own_homepage`) is required for a delivered hit.
+`answer.confidence` is the only write signal. Path floors: `speed`/`coverage` → `low` and up; `balance` → `medium` and up; `accuracy` → `high`. Optional `min_confidence` overrides. Below floor: blank `description`. Candidates hold the withheld text only when that hop was charged, and are empty when the withhold billed 0. On `balance`+, a non-null `answer.identity` (`jev` score ≥ 0.85, `name_domain`, or `own_homepage`) is required for a delivered hit.
 
 ### `result.flags` (on a hit; null on a miss)
 

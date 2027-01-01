@@ -11,7 +11,7 @@ license: MIT
 compatibility: Requires KINGMINOS_API_KEY and HTTPS to api.kingminos.com (REST) or mcp.kingminos.com (hosted MCP, same tool inventory). API tenants only.
 metadata:
   author: outboundsync
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # KingMinos person.title
@@ -57,7 +57,7 @@ Render **only** the output shape below — no prose outside it. Contract: [refer
 A hit bills the path price, once; a miss or a partial (`fields_incomplete`) bills 0. Prices per path: the `api` skill's pricing reference (`api/references/pricing.md`).
 
 - **Other routing:** `routing.only` / `routing.ignore` are honored; an unknown provider → `400 unknown_provider`. ZoomInfo is searched only on a workspace BYOK key.
-- **Optional:** `dry_run`, `skip_cache`, `external_ref`, `compliance`.
+- **Optional:** `min_confidence` (overrides the path floor), `dry_run`, `skip_cache`, `external_ref`, `compliance`.
 
 ### Billing (outcome-priced)
 
@@ -72,7 +72,7 @@ A hit bills the path price, once; a miss or a partial (`fields_incomplete`) bill
 - **Partial:** `no_decision` / `fields_incomplete` (`es_decision` `ambiguous`). Values are withheld; `result.answered_fields` names what was found.
 - **Headline-only or wrong-employer evidence:** `ambiguous`.
 - **Nothing found:** `zero_hits` (`miss`, `result.person` null).
-- **Write rule:** write each non-blank field when `answer.confidence` meets path/`min_confidence` and the user's CRM acceptance floor — [`GET /v1/recipes/guidance`](https://api.kingminos.com/v1/recipes/guidance). Withhold on `conflicting_titles`, `unconfirmed_identity`, `employer_mismatch`, or below-floor blanks.
+- **Write rule:** write each non-blank field when `answer.confidence` meets path/`min_confidence` and the user's CRM acceptance floor — [`GET /v1/recipes/guidance`](https://api.kingminos.com/v1/recipes/guidance). Withhold on `conflicting_titles`, `unconfirmed_identity`, `employer_mismatch`, or below-floor blanks. A below-floor withhold blanks the fields, `person`, `company` and `sources`, and bills as a miss.
 
 ## Workflow
 

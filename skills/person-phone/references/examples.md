@@ -23,7 +23,7 @@ Trimmed response (HTTP 200):
     "outcome": "hit",
     "reason_code": "exact_one",
     "es_decision": "hit",
-    "confidence": "high"
+    "confidence": "medium"
   },
   "result": {
     "person": {
@@ -48,8 +48,8 @@ Trimmed response (HTTP 200):
       "line_type": "fixed_line_or_mobile",
       "source": "wiza",
       "sources": ["wiza"],
-      "confidence": "high",
-      "flags": []
+      "confidence": "medium",
+      "flags": ["line_type_unverified"]
     },
     "phones": [
       {
@@ -68,8 +68,8 @@ Trimmed response (HTTP 200):
         "line_type": "fixed_line_or_mobile",
         "source": "wiza",
         "sources": ["wiza"],
-        "confidence": "high",
-        "flags": []
+        "confidence": "medium",
+        "flags": ["line_type_unverified"]
       }
     ],
     "flags": null
@@ -98,8 +98,9 @@ Decision  ████████████████████  ✓ es_d
 ### Person
 `anna@example.com`
 
-- ✓ best_phone `+14155552672` — mobile via wiza · high · meets write floor
+- ✓ best_phone `+14155552672` — mobile via wiza · medium · meets write floor
 - · phones: `+14155552672 mobile`
+- · flags: line_type_unverified — NANP plan cannot tell mobile from landline
 - · credits: 38
 
 ### Next

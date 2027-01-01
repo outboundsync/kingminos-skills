@@ -14,7 +14,7 @@ license: MIT
 compatibility: Requires KINGMINOS_API_KEY and HTTPS to api.kingminos.com (REST) or mcp.kingminos.com (hosted MCP, same tool inventory). API tenants only.
 metadata:
   author: outboundsync
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # KingMinos person.name
@@ -83,7 +83,7 @@ A hit bills the path price, once; a miss, conflict or withhold bills 0. Prices p
 
 - **Confidence is the only write signal.** There is no `safe_to_write` on this capability.
 - Write `first_name` / `last_name` only on `resolved` when `answer.confidence` meets the path floor (or `min_confidence`) and the user's CRM acceptance floor — [`GET /v1/recipes/guidance`](https://api.kingminos.com/v1/recipes/guidance).
-- Below the floor the name fields are blank; the candidates stay in `result.evidence` for review. Never write from `result.evidence`.
+- Below the floor the name fields are blank; `result.evidence.candidates` keeps the provider and confidence with null names. Never write from `result.evidence`.
 - Never write a `parsed_only` guess to a CRM name field. It is fine for a greeting only when the user accepts a `low` guess.
 - Withhold on `conflicting_names` and `unconfirmed_identity`.
 - **`result.quality_flags`** (`surname_initial_only` \| `surname_truncated` \| `surname_repeats_first` \| `credential_suffix`) mark a weak delivered name. They do not change billing or outcome. **Never write a quality-flagged name to CRM** — surface the flags and follow `next_steps`.
